@@ -1,34 +1,35 @@
 package com.github.kjlee.rankedminesweeper.services;
 
-import java.time.LocalTime;
-import java.util.Timer;
-import java.util.TimerTask;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 
 import org.springframework.stereotype.Service;
+
+import jakarta.annotation.PreDestroy;
 /**
  * Timer Service to correctly match up times across multiple games
- * 
+ *
  * @author kj.lee
  * @since 1.0.0
  */
 
-@Service    
+@Service
 public class TimerService {
 
-    // When game starts this countdown will activate
-    public void countdownService(int seconds){
-        LocalTime endGameTime = LocalTime.now().plusSeconds(seconds);
-        Timer timer = new Timer();
-        TimerTask timerTask = new TimerTask() {
-            @Override
-            public void run(){
-                if (LocalTime.now().isAfter(endGameTime)) {
-                    timer.cancel();
-                    // TODO: trigger end-game logic here
-                }
-            }
-        };
-        timer.scheduleAtFixedRate(timerTask, 0, 1000);
+    // One shared scheduler for every game, instead of a new Timer thread per game
+    private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
+
+    // When game starts this countdown will activate, onTimeUp runs when it ends (e.g. match::timeUp)
+    // Returns the scheduled task so the game can cancel it if it ends early
+    public ScheduledFuture<?> countdownService(int seconds, Runnable onTimeUp){
+        return scheduler.schedule(onTimeUp, seconds, TimeUnit.SECONDS);
+    }
+
+    @PreDestroy
+    public void shutdown(){
+        scheduler.shutdownNow();
     }
 
 }
