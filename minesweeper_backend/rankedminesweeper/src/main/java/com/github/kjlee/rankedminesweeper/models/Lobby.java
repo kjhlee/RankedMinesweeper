@@ -1,19 +1,20 @@
 package com.github.kjlee.rankedminesweeper.models;
 
 import java.util.ArrayList;
+import java.util.List;
 
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
 public class Lobby {
 
     @Id
@@ -30,8 +31,16 @@ public class Lobby {
     private Boolean startGame = false;
 
     //List of players in the game 
-    // TODO: create the player model
-    private ArrayList<?> players;
+    // TODO: create the player model, player names are stored for now
+    @ElementCollection(fetch = FetchType.EAGER)
+    private List<String> players = new ArrayList<>();
+
+    public Lobby(String lobbyCode, int gameDuration, Boolean startGame, List<String> players){
+        this.lobbyCode = lobbyCode;
+        this.gameDuration = gameDuration;
+        if (startGame != null) this.startGame = startGame;
+        if (players != null) this.players = new ArrayList<>(players);
+    }
 
     @Override
     public String toString(){

@@ -4,7 +4,6 @@ import com.github.kjlee.rankedminesweeper.models.Lobby;
 import com.github.kjlee.rankedminesweeper.services.LobbyService;
 import com.github.kjlee.rankedminesweeper.DTOs.LobbyDTO;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +16,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 @RestController
 @RequestMapping("/lobby")
@@ -53,7 +51,9 @@ public class LobbyController {
     @GetMapping(value = "/{lobbyid}")
     public ResponseEntity<?> getLobbyById(@PathVariable Long lobbyid){
         try {
-            return ResponseEntity.status(HttpStatus.OK).body(lobbyService.getLobbyById(lobbyid));
+            return lobbyService.getLobbyById(lobbyid)
+                        .<ResponseEntity<?>>map(lobby -> ResponseEntity.status(HttpStatus.OK).body(lobby))
+                        .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body("Lobby not found: " + lobbyid));
         } catch (Exception e) { 
             return ResponseEntity
                         .status(HttpStatus.BAD_REQUEST)
@@ -64,8 +64,10 @@ public class LobbyController {
     @DeleteMapping(value = "/{lobbyid}")
     public ResponseEntity<?> deleteLobby(@PathVariable Long lobbyid){
         try {
-            lobbyService.deleteLobby(lobbyid);
-            return ResponseEntity.status(HttpStatus.OK).body("Lobby: " + lobbyid + "");
+            if (!lobbyService.deleteLobby(lobbyid)) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Lobby not found: " + lobbyid);
+            }
+            return ResponseEntity.status(HttpStatus.OK).body("Deleted lobby: " + lobbyid);
         } catch (Exception e) {
             return ResponseEntity
                         .status(HttpStatus.BAD_REQUEST)

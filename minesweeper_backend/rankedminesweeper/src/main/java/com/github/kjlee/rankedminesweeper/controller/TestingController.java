@@ -23,7 +23,7 @@ public class TestingController {
 
     @GetMapping("/timerService")
     public void testTimerService(){
-        timerService.countdownService(10);
+        timerService.countdownService(10, () -> System.out.println("Timer done"));
     }
 
     @GetMapping("/LobbyService")
