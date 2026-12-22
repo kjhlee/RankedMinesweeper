@@ -14,7 +14,7 @@ import com.github.kjlee.rankedminesweeper.enums.PlayerStatus;
  * A match between players. Everyone plays the same boards (same seeds).
  *
  * Win rules:
- *  1. The first player to get through every board with lives left wins.
+ *  1. The first player to get through every board with lives left wins (failed boards still count as played).
  *  2. If everyone else has lost all their lives, the last player left wins.
  *  3. When time runs out, the player with the most boards cleared wins
  *     (ties: more lives left, then more cells revealed on the current board, otherwise a draw).

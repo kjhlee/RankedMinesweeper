@@ -10,6 +10,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import com.github.kjlee.rankedminesweeper.enums.BoardResult;
 import com.github.kjlee.rankedminesweeper.enums.MineStatus;
 import com.github.kjlee.rankedminesweeper.enums.PlayerStatus;
 
@@ -93,7 +94,21 @@ class MatchTest {
         assertEquals(PlayerGame.STARTING_LIVES - 1, kj.getLives());
         assertEquals(1, kj.getBoardIndex());
         assertEquals(0, kj.getBoardsCleared());
+        assertEquals(1, kj.getBoardsFailed());
+        assertEquals(List.of(BoardResult.FAILED), kj.getBoardResults());
         assertFalse(match.isOver());
+    }
+
+    @Test
+    void finishingWithAFailedBoardStillWins() {
+        Match match = new Match(TWO_PLAYERS, 3, 9, 9, 10);
+        clearBoard(match, "KJ");
+        hitMine(match, "KJ");
+        clearBoard(match, "KJ");
+        PlayerGame kj = match.getPlayer("KJ");
+        assertEquals(List.of(BoardResult.CLEARED, BoardResult.FAILED, BoardResult.CLEARED), kj.getBoardResults());
+        assertEquals(PlayerStatus.FINISHED, kj.getStatus());
+        assertEquals("KJ", match.getWinner());
     }
 
     @Test

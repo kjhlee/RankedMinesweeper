@@ -27,7 +27,11 @@ public class LobbyController {
     @PostMapping(value = "/create")
     public ResponseEntity<?> createLobby(@RequestBody LobbyDTO lobby){
         try {
-            Lobby newLobby = lobbyService.createLobby(lobby.getLobbyCode(), lobby.getGameDuration(), lobby.getStartGame(), lobby.getPlayers());
+            Lobby newLobby = lobby.getDifficulty() != null
+                ? lobbyService.createLobby(lobby.getLobbyCode(), lobby.getGameDuration(), lobby.getStartGame(), lobby.getPlayers(),
+                    lobby.getDifficulty(), lobby.getNumberOfBoards())
+                : lobbyService.createCustomLobby(lobby.getLobbyCode(), lobby.getGameDuration(), lobby.getStartGame(), lobby.getPlayers(),
+                    lobby.getNumberOfBoards(), lobby.getBoardX(), lobby.getBoardY(), lobby.getMineCount());
             return ResponseEntity.ok(newLobby);
         } catch (Exception e) {
             return ResponseEntity
