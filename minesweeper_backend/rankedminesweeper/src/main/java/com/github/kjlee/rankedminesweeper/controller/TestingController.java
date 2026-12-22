@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.github.kjlee.rankedminesweeper.services.TimerService;
+import com.github.kjlee.rankedminesweeper.enums.Difficulty;
 import com.github.kjlee.rankedminesweeper.models.Lobby;
 import com.github.kjlee.rankedminesweeper.services.LobbyService;
 
@@ -31,7 +32,7 @@ public class TestingController {
         ArrayList<String> players = new ArrayList<String>();
         players.add("KJ");
         players.add("Meiqi");
-        Lobby currLobby = lobbyService.createLobby("1234", 10, false, players);
+        Lobby currLobby = lobbyService.createLobby("1234", 10, false, players, Difficulty.EASY, 3);
         System.out.println(currLobby.toString());
     }
 
